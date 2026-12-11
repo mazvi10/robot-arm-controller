@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# C++ build files
+build/
+cmake-build-*/
+*.o
+*.exe
+*.so
+*.dylib
+
+# IDE
+.vscode/
+.idea/
+
+# Isaac Sim
+*.log
+*.usd.lock
+cache/
+
+# KiCad temporary files
+*-backups/
+*.kicad_prl
+*.lck
+fp-info-cache
+
+# Generated experiment data
+experiments/raw/
+
+# Temporary files
+*.tmp
