@@ -36,3 +36,12 @@ experiments/raw/
 
 # Temporary files
 *.tmp
+
+# CMake generated files
+firmware/build/
+
+# Local executables
+firmware/joint_demo
+
+# Temporary demonstration logs
+joint_log.csv
