@@ -1,3 +1,7 @@
+# Author: Mazvita Nhidza
+# Title: rigid_body.py
+# Purpose: To apply physics to a geometric body (FOR THE FIRST TIME!!)
+
 # importing simulation app 
 from isaacsim.simulation_app import SimulationApp
 
@@ -41,11 +45,23 @@ print(f"Mass: {cube_mass.GetMassAttr().Get()}")
 print(f"Gravity magnitude: {scene.GetGravityMagnitudeAttr().Get()}")
 print(f"Gravity direction: {scene.GetGravityDirectionAttr().Get()}")
 
+# manual ground
+
+ground = UsdGeom.Cube.Define(stage, "/World/Ground")
+ground.CreateSizeAttr(1.0)
+ground.AddTranslateOp().Set(Gf.Vec3d(0, 0, -0.05)) #postioning at 0,0,0
+ground.AddScaleOp().Set(Gf.Vec3f(10,10,0.1)) # 10x10x0.1
 
 
-print("Sim was succesful")
+prim2 = ground.GetPrim()
+UsdPhysics.CollisionAPI.Apply(prim2)
+
+#printing ground schemas
+print(f"Ground schemas: {prim2.GetAppliedSchemas()}")
+
 
 #closing
+print("Sim was succesful")
 simulation_app.close()
 
 
