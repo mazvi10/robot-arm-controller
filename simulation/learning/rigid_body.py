@@ -37,6 +37,12 @@ cube_mass.CreateMassAttr(1.0)
 #printing schema
 print(prim.GetAppliedSchemas())
 
+print(f"Mass: {cube_mass.GetMassAttr().Get()}")
+print(f"Gravity magnitude: {scene.GetGravityMagnitudeAttr().Get()}")
+print(f"Gravity direction: {scene.GetGravityDirectionAttr().Get()}")
+
+
+
 print("Sim was succesful")
 
 #closing
