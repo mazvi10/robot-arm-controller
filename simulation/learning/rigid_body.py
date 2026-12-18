@@ -2,15 +2,14 @@
 # Title: rigid_body.py
 # Purpose: To apply physics to a geometric body (FOR THE FIRST TIME!!)
 
-# importing simulation app 
+# importing simulation app in headless mode
 from isaacsim.simulation_app import SimulationApp
-
-# headless mode
 simulation_app = SimulationApp({"headless": True})
 
-# stage imports
+# imports
 import isaacsim.core.experimental.utils.stage as stage_utils
-
+from isaacsim.core.simulation_manager import SimulationManager
+from isaacsim.core.experimental.prims import RigidPrim
 from pxr import UsdGeom, UsdPhysics, Gf
 
 # setting stage and defining axis and units
@@ -58,6 +57,28 @@ UsdPhysics.CollisionAPI.Apply(prim2)
 
 #printing ground schemas
 print(f"Ground schemas: {prim2.GetAppliedSchemas()}")
+
+# Physics stepping
+
+rigid_cube = RigidPrim("/World/Cube") # wrap to make rigid prim
+SimulationManager.setup_simulation(1/60, "cpu") # 60Hz and device:cpu
+SimulationManager.initialize_physics()
+
+time_passed = 0.0
+
+# loop for 120 steps
+for i in range(120):
+    SimulationManager.step(steps = 1)
+    step_count = SimulationManager.get_num_physics_steps() 
+    positions, orientations = rigid_cube.get_world_poses()
+    time_passed = SimulationManager.get_simulation_time()
+    if (step_count%10 == 0):
+        print(f"Step {step_count}")
+        print(f"Elapsed time: {time_passed}")
+        print(f"Z-position: {positions.numpy()[0][2]}")
+
+
+SimulationManager.invalidate_physics()
 
 
 #closing
