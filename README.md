@@ -6,7 +6,7 @@ The basic idea is to create an  interdisciplinary robotics project exploring emb
 
 The project combines a C++ firmware-style controller with a Python-based NVIDIA Isaac Sim environment, alongside the design of a custom motor controller PCB in KiCad.
 
-##Objectives
+## Objectives
 
 - Design a two-joint robotic arm in NVIDIA Isaac Sim using Python.
 
@@ -20,7 +20,7 @@ The project combines a C++ firmware-style controller with a Python-based NVIDIA 
 
 - Evaluate controller performance through simulated experiments.
 
-##Technologies
+## Technologies
 
 C++
 
