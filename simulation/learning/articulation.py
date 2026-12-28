@@ -50,17 +50,41 @@ SimulationManager.initialize_physics()
 #DOFs
 print(f"Number of DOF: {franka_art.num_dofs}, Names of DOF: {franka_art.dof_names}")
 
-#stepping
-for i in range(120):
-    SimulationManager.step(steps = 1)
-    step_count = SimulationManager.get_num_physics_steps() 
-    if (step_count%10 == 0):
-        joint_velocities = franka_art.get_dof_velocities().numpy()
-        joint_locations = franka_art.get_dof_positions().numpy()
-        print(f"Step: {step_count}")
-        print(f"Joint locations: {joint_locations}")
-        print(f"Joint velocities: {joint_velocities}")
+# Initial joint positions
+initial_positions = franka_art.get_dof_positions().numpy()
+print("Initial positions:", initial_positions)
 
+# Set a target for the first joint
+target = 0.5  # radians
+
+franka_art.set_dof_position_targets(
+    [target],
+    dof_indices=[0]
+)
+
+for i in range(120):
+
+    SimulationManager.step(steps=1)
+
+    step_count = SimulationManager.get_num_physics_steps()
+
+    if step_count % 10 == 0:
+
+        joint_positions = franka_art.get_dof_positions().numpy()
+        joint_velocities = franka_art.get_dof_velocities().numpy()
+
+        actual = joint_positions[0, 0]
+        velocity = joint_velocities[0, 0]
+        error = target - actual
+
+        print(
+            f"Step: {step_count} | "
+            f"Target: {target:.3f} | "
+            f"Actual: {actual:.3f} | "
+            f"Velocity: {velocity:.3f} | "
+            f"Error: {error:.3f}"
+        )
+        
 SimulationManager.invalidate_physics()
 
 #closing
