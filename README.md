@@ -23,16 +23,34 @@ The project combines a C++ firmware-style controller with a Python-based NVIDIA 
 ## Technologies
 
 C++
-
 Python
-
 NVIDIA Isaac Sim
-
 KiCad
-
 CMake
-
 TCP/IP sockets
 
+## System Architecture
+
+### Block diagram
+
+### Client Server Communication
+
+I chose a client-server architecture to keep the C++ controller separate from the Isaac Sim environment. Python acts as the server since it manages the simulated robot, while the C++ firmware acts as the client, sending commands and receiving joint measurements.
+
+Design choices:
+
+TCP: Chosen over UDP to ensure the delivered messages are not cut and in order
+
+Localhost: Both programs run on the same machine, so external network communication is unnecessary
+
+Text-based messages: Easier to read, parse and debug
+
+Newline delimiters and receive buffering: Used to identify complete messages since TCP does not preserve message boundaries
+
+The communication layer is first tested using mock joint measurements to isolate networking issues before integrating Isaac Sim
+
+## Testing
+
+The Python server was tested independently of Isaac Sim using pytest. All seven tests passed, covering valid commands, invalid numerical inputs, missing arguments and unrecognized commands
 
 
