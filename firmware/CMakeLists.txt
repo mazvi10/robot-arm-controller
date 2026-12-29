@@ -11,7 +11,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(robot_controller STATIC
     src/joint.cpp
     src/joint_logger.cpp
-    src/socket_client.cpp)
+    src/socket_client.cpp
+    src/mock_hal.cpp)
 
 target_include_directories(robot_controller PUBLIC
     include)
@@ -37,7 +38,19 @@ target_link_libraries(test_joint PRIVATE robot_controller)
 
 add_test(NAME JointSmokeTest COMMAND test_joint)
 
+# socket testing
+
 add_executable(socket_test src/socket_test.cpp)
 
 target_link_libraries(socket_test PRIVATE
     robot_controller)
+
+add_test(NAME SOCKTest COMMAND test_socket)
+
+
+# mock_hal testing
+add_executable(test_hal tests/test_hal.cpp)
+
+target_link_libraries(test_hal PRIVATE robot_controller)
+
+add_test(NAME HALTest COMMAND test_hal)

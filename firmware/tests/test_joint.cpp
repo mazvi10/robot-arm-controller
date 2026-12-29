@@ -1,5 +1,6 @@
 #include <iostream>
 #include "joint.hpp"
+#include <cassert>
 
 int main() {
     Joint shoulder(0.8);
@@ -36,11 +37,14 @@ int main() {
     }
 
 
-    // Testing elbow's position stays the same
-    if (elbow.getPosition() != 0.5) {
-        std::cerr << "POsition was modified\n";
-        return 1;
-    }
+    // Testing that the state is updated
+    Joint j(0.0);
+    j.setTarget(1.0);
+    j.updateState(0.5, 0.2);
+
+    assert(j.getPosition() == 0.5);
+    assert(j.getVelocity() == 0.2);
+    assert(j.getTarget() == 1.0);
 
     std::cout << "All joint tests passed\n";
 

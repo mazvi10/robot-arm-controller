@@ -20,3 +20,8 @@ double Joint::getVelocity() const {
 double Joint::getTarget() const {
     return target;
 }
+
+void Joint::updateState(double new_position, double new_velocity){
+    position = new_position;
+    velocity = new_velocity;
+}

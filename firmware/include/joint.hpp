@@ -14,4 +14,5 @@ public:
     double getPosition() const;
     double getVelocity() const;
     double getTarget() const;
+    void updateState(double new_position, double new_velocity);
 };
