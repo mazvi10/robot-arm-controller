@@ -174,6 +174,8 @@ def main():
 
             print("Initial positions:", arm_art.get_dof_positions().numpy())
 
+            # Applying efforts with a baseline 
+            
             tests = [
                 ("Baseline", [0.0, 0.0]),
                 ("Shoulder positive", [0.1, 0.0]),
