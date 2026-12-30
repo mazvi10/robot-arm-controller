@@ -76,3 +76,10 @@ add_executable(test_sim_hal src/test_sim_hal.cpp)
 
 target_link_libraries(test_sim_hal PRIVATE
     robot_controller)
+
+# Closed-loop simulation testing
+
+add_executable(test_closed_loop tests/test_closed_loop.cpp)
+
+target_link_libraries(test_closed_loop PRIVATE
+    robot_controller)

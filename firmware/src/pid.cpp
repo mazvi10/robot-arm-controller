@@ -25,7 +25,7 @@ PID::PID(double pro_gain, double der_gain, double int_gain,
 double PID::compute(double target, double position, double velocity, double dt) {
 
     // Validation
-    if (dt <= 0.0) {
+    if (!std::isfinite(dt) || dt <= 0.0) {
     throw std::invalid_argument("Timestep must be positive");
     }
 
