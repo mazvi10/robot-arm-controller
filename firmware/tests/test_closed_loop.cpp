@@ -8,7 +8,7 @@ int main()
     try {
         SimHAL hal("127.0.0.1", 5000);
 
-        PID shoulder_pid(1.0, 0.3, 0.0, -2.0, 2.0);
+        PID shoulder_pid(1.0, 0.5, 0.0, -2.0, 2.0);
 
         const double dt = 1.0/60.0;
         const double target = 0.5;
