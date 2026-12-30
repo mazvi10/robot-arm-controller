@@ -86,11 +86,12 @@ def create_revolute_joint(stage, path, body0, body1, anchor0, anchor1):
     joint.CreateCollisionEnabledAttr(False)
 
 
+    # Disable internal PD control for external effort control
     drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), "angular")
 
     drive.CreateTypeAttr("force")
-    drive.CreateStiffnessAttr(2.0)
-    drive.CreateDampingAttr(0.2)
+    drive.CreateStiffnessAttr(0.0)
+    drive.CreateDampingAttr(0.0)
     drive.CreateMaxForceAttr(20.0)
     drive.CreateTargetPositionAttr(0.0)
     drive.CreateTargetVelocityAttr(0.0)
@@ -146,17 +147,17 @@ def create_arm(stage):
     return str(fixed_joint.GetPath())
 
 
-#MAIN
+# MAIN
 def main():
 
     try:
-        # Initializing
+        # Initialize stage and arm
         stage = init_stage()
         arm_path = create_arm(stage)
         arm_art = Articulation(arm_path)
 
-        # Initialize simulation
-        dt = 1/60 #60 Hz
+        # Initialize physics 
+        dt = 1/60 # 60 Hz
         SimulationManager.setup_simulation(dt, "cpu")
         SimulationManager.initialize_physics()
 
@@ -167,37 +168,48 @@ def main():
 
             assert arm_art.num_dofs == 2, "Expected two DOFs"
 
-            #initial positions
-            print("Initial positions:", arm_art.get_dof_positions().numpy())
-
-            # Find indices using joint names
+            # Identify joint indices
             shoulder = arm_art.dof_names.index("Shoulder")
             elbow = arm_art.dof_names.index("Elbow")
 
-            # Testing position commands 
-            arm_art.set_dof_position_targets([0.3, -0.5],dof_indices=[shoulder, elbow])
+            print("Initial positions:", arm_art.get_dof_positions().numpy())
 
             # Simulate five seconds
             for i in range(300):
+
+                # Apply different torque commands
+                if i < 60:
+                    efforts = [0.0, 0.0]
+                elif i < 120:
+                    efforts = [1.0, 0.0]
+                elif i < 180:
+                    efforts = [-1.0, 0.0]
+                elif i < 240:
+                    efforts = [0.0, 1.0]
+                else:
+                    efforts = [0.0, -1.0]
+
+                # Apply effort 
+                arm_art.set_dof_efforts(efforts,dof_indices=[shoulder, elbow])
                 SimulationManager.step(steps=1)
 
-                step = SimulationManager.get_num_physics_steps()
+                # current measurements
+                positions = arm_art.get_dof_positions().numpy()
+                velocities = arm_art.get_dof_velocities().numpy()
 
-                if (i+1)%30 == 0:
-                    positions = arm_art.get_dof_positions().numpy()
-                    velocities = arm_art.get_dof_velocities().numpy()
+                # Print every 15 steps
+                if (i+1)%15 == 0:
 
                     print(
-                        f"Step: {step} | "
-                        f"Shoulder: {positions[0, shoulder]:.4f} | "
-                        f"Elbow: {positions[0, elbow]:.4f} | "
-                        f"Shoulder velocity: "
-                        f"{velocities[0, shoulder]:.4f} | "
-                        f"Elbow velocity: "
-                        f"{velocities[0, elbow]:.4f}"
+                        f"Time: {(i + 1) * dt:.2f}s | "
+                        f"Shoulder: {positions[0, shoulder]:.4f} rad | "
+                        f"Elbow: {positions[0, elbow]:.4f} rad | "
+                        f"Shoulder vel: {velocities[0, shoulder]:.4f} rad/s | "
+                        f"Elbow vel: {velocities[0, elbow]:.4f} rad/s | "
+                        f"Efforts: {efforts} Nm"
                     )
 
-            print("Simulation completed successfully")
+            print("Effort control test completed successfully")
 
         finally:
             SimulationManager.invalidate_physics()
