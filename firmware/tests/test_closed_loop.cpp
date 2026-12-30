@@ -2,6 +2,8 @@
 #include "pid.hpp"
 #include <iostream>
 #include <exception>
+#include <fstream> // for csv
+#include <iomanip>
 
 int main()
 {
@@ -17,6 +19,24 @@ int main()
 
         JointState state = hal.readState();
 
+        std::ofstream log("dual_joint_tracking.csv");
+
+        if (!log.is_open()) {
+            throw std::runtime_error("Failed to open log file");
+        }
+
+        log << std::setprecision(10);
+
+        log << "time_s,"
+            << "shoulder_target_rad,"
+            << "shoulder_position_rad,"
+            << "shoulder_velocity_rad_s,"
+            << "shoulder_torque_Nm,"
+            << "elbow_target_rad,"
+            << "elbow_position_rad,"
+            << "elbow_velocity_rad_s,"
+            << "elbow_torque_Nm\n";
+
         // Loop for 5s
         for (int i = 0; i < 300; i++){
             double shoulder_torque = shoulder_pid.compute(shoulder_target, state.position[0], state.velocity[0], dt);
@@ -25,17 +45,20 @@ int main()
             state = hal.readState();
 
             // printing
-            std::cout << "Time: " << (i + 1) * dt << " | Target: " << shoulder_target << " | Shoulder position: " 
-                      << state.position[0] << " | Shoulder velocity: " << state.velocity[0] << " | Shoulder torque: "
-                      << shoulder_torque << "\n";
-            
-            std::cout << " | Target: " << elbow_target << " | Elbow position: " 
-                      << state.position[1] << " | Elbow velocity: " << state.velocity[1] << " | Elbow torque: "
-                      << elbow_torque << "\n\n";
+            log << (i + 1) * dt << ","
+                << shoulder_target << ","
+                << state.position[0] << ","
+                << state.velocity[0] << ","
+                << shoulder_torque << ","
+                << elbow_target << ","
+                << state.position[1] << ","
+                << state.velocity[1] << ","
+                << elbow_torque << "\n";
 
 
         }
         hal.applyEffort({0.0 , 0.0});
+        log.close();
 
     } catch (const std::exception& e) {
         std::cerr << e.what() << "\n";
