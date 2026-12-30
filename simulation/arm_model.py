@@ -34,7 +34,7 @@ def init_stage():
     #physics
     scene = UsdPhysics.Scene.Define(stage, "/World/PhysicsScene")
     scene.CreateGravityDirectionAttr(Gf.Vec3f(0,0,-1))
-    scene.CreateGravityMagnitudeAttr(9.81)
+    scene.CreateGravityMagnitudeAttr(0.0)
 
     prim = ground.GetPrim()
     UsdPhysics.CollisionAPI.Apply(prim)
@@ -174,45 +174,49 @@ def main():
 
             print("Initial positions:", arm_art.get_dof_positions().numpy())
 
-            # Simulate five seconds
-            for i in range(300):
+            tests = [
+                ("Baseline", [0.0, 0.0]),
+                ("Shoulder positive", [0.1, 0.0]),
+                ("Shoulder negative", [-0.1, 0.0]),
+                ("Elbow positive", [0.0, 0.1]),
+                ("Elbow negative", [0.0, -0.1])
+            ]
 
-                # Apply different torque commands
-                if i < 60:
-                    efforts = [0.0, 0.0]
-                elif i < 120:
-                    efforts = [1.0, 0.0]
-                elif i < 180:
-                    efforts = [-1.0, 0.0]
-                elif i < 240:
-                    efforts = [0.0, 1.0]
-                else:
-                    efforts = [0.0, -1.0]
+            indices = [shoulder, elbow]
 
-                # Apply effort 
-                arm_art.set_dof_efforts(efforts,dof_indices=[shoulder, elbow])
-                SimulationManager.step(steps=1)
+            for name, efforts in tests:
 
-                # current measurements
+                # Reset joint positions and velocities
+                arm_art.set_dof_positions(
+                    [0.0, 0.0], dof_indices=indices
+                )
+
+                arm_art.set_dof_velocities(
+                    [0.0, 0.0], dof_indices=indices
+                )
+
+                print(f"\n--- {name} ---")
+
+                # Apply torque for 0.2 seconds
+                for i in range(12):
+
+                    arm_art.set_dof_efforts(
+                        efforts, dof_indices=indices
+                    )
+
+                    SimulationManager.step(steps=1)
+
                 positions = arm_art.get_dof_positions().numpy()
                 velocities = arm_art.get_dof_velocities().numpy()
 
-                # Print every 15 steps
-                if (i+1)%15 == 0:
+                print("Efforts:", efforts)
+                print("Positions:", positions)
+                print("Velocities:", velocities)
 
-                    print(
-                        f"Time: {(i + 1) * dt:.2f}s | "
-                        f"Shoulder: {positions[0, shoulder]:.4f} rad | "
-                        f"Elbow: {positions[0, elbow]:.4f} rad | "
-                        f"Shoulder vel: {velocities[0, shoulder]:.4f} rad/s | "
-                        f"Elbow vel: {velocities[0, elbow]:.4f} rad/s | "
-                        f"Efforts: {efforts} Nm"
-                    )
-
-            print("Effort control test completed successfully")
+            print("Effort control test completed")  
 
         finally:
-            SimulationManager.invalidate_physics()
+             SimulationManager.invalidate_physics()
 
     finally:
         simulation_app.close()
